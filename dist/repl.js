@@ -1,5 +1,3 @@
-import readline from 'readline';
-import { getCommands } from './command_registry.js';
 export function cleanInput(input) {
     const userInput = input.trim().split(/\s+/)
         .filter(word => word.length > 0)
@@ -7,13 +5,8 @@ export function cleanInput(input) {
     return userInput;
 }
 //  The /\s+/ regex is necessary to handle multiple consecutive spaces correctly.
-export function startREPL() {
-    const commands = getCommands();
-    const rl = readline.createInterface({
-        input: process.stdin,
-        output: process.stdout,
-        prompt: 'Agent> '
-    });
+export function startREPL(state) {
+    const { rl, commands } = state;
     rl.prompt();
     rl.on('line', (line) => {
         const cleanedInput = cleanInput(line);
@@ -26,7 +19,7 @@ export function startREPL() {
         const handler = commands[command];
         if (handler) {
             try {
-                handler.callback(commands);
+                handler.callback(state);
             }
             catch (error) {
                 console.log(`Error: ${error}`);

@@ -1,5 +1,4 @@
-import readline from 'readline';
-import { getCommands } from './command_registry.js';
+import type { State } from './state.js';
 
 export function cleanInput(input: string): string[] {
   const userInput = input.trim().split(/\s+/)
@@ -9,14 +8,8 @@ export function cleanInput(input: string): string[] {
 }
 //  The /\s+/ regex is necessary to handle multiple consecutive spaces correctly.
 
-export function startREPL(){
-  const commands = getCommands();
-
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-    prompt: 'Agent> '
-  });
+export function startREPL(state: State){
+  const { rl, commands } = state;
 
   rl.prompt();
 
@@ -34,7 +27,7 @@ export function startREPL(){
 
     if (handler) {
       try {
-        handler.callback(commands);
+        handler.callback(state);
       } catch (error) {
         console.log(`Error: ${error}`);
       }
